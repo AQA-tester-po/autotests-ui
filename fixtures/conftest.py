@@ -1,3 +1,14 @@
+import pytest
+from playwright.sync_api import Playwright, Page
+
+
+@pytest.fixture
+def chromium_page(playwright: Playwright) -> Page:
+    browser = playwright.chromium.launch(headless=False)
+    yield browser.new_page()
+    browser.close()
+
+
 # import pytest  # Импортируем pytest
 # from playwright.sync_api import sync_playwright, \
 #     Page  # Имопртируем класс страницы, будем использовать его для аннотации типов
@@ -16,12 +27,3 @@
 #         # Закрываем браузер после выполнения тестов
 #         browser.close()
 
-import pytest
-from playwright.sync_api import Playwright, Page
-
-
-@pytest.fixture
-def chromium_page(playwright: Playwright) -> Page:
-    browser = playwright.chromium.launch(headless=False)
-    yield browser.new_page()
-    browser.close()
