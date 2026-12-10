@@ -1,4 +1,5 @@
 import pytest
+import allure
 
 from pages.authentication.login_page import LoginPage
 from pages.authentication.registration_page import RegistrationPage
@@ -7,7 +8,10 @@ from pages.dashboard.dashboard_page import DashboardPage
 
 @pytest.mark.regression
 @pytest.mark.authorization
+@allure.tag("REGRESSION", "AUTHORIZATION")
 class TestAuthorization:
+    @allure.tag("NAVIGATION")
+    @allure.title("Navigation from login page to registration page")
     def test_navigate_from_authorization_to_registration(
             self,
             login_page: LoginPage,
@@ -18,6 +22,8 @@ class TestAuthorization:
 
         registration_page.registration_form.check_visible(email="", username="", password="")
 
+    @allure.tag("USER_LOGIN")
+    @allure.title("User login with correct email and password")
     def test_successful_authorization(
             self,
             login_page: LoginPage,
@@ -51,7 +57,10 @@ class TestAuthorization:
             ("  ", "password")
         ]
     )
+    @allure.tag("USER_LOGIN")
+    @allure.title("User login with wrong email or password")
     def test_wrong_email_or_password_authorization(self, login_page: LoginPage, email: str, password: str):
+        # allure.dynamic.title(f"Attempt to login with email: {email}")
         login_page.visit("https://nikita-filonov.github.io/qa-automation-engineer-ui-course/#/auth/login")
         login_page.login_form.fill(email=email, password=password)
         login_page.click_login_button()
