@@ -39,6 +39,8 @@ jobs:
       # 4. Запускаем тесты с генерацией Allure-результатов
       #    continue-on-error: отчёт нужен и при упавших тестах
       - name: Run Playwright tests with pytest and generate Allure results
+        env:
+          HEADLESS: 'true'
         run: pytest -m regression --alluredir=allure-results --numprocesses 2
         continue-on-error: true
 
