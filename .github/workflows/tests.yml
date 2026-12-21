@@ -5,59 +5,81 @@ name: UI tests
 on:
   push:
     branches:
-      - main
+      - main  # Запускать workflow, когда будет сделан коммит в ветку main
   pull_request:
     branches:
-      - main
+      - main  # Запускать workflow, когда будет сделан pull request в ветку main
 
 # Права для GITHUB_TOKEN — нужны, чтобы публиковать отчёт в ветку gh-pages
 permissions:
   contents: write
 
+# Определяем все шаги, которые должны быть выполнены в рамках работы с тестами
 jobs:
   run-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # Указываем, что тесты будут запускаться на последней версии Ubuntu
 
     steps:
-      # 1. Клонируем репозиторий
+      # 1. Шаг, который будет клонировать ваш репозиторий на машину GitHub Actions
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v5  # Обновлено с v4: совместимость с Node.js 24
 
-      # 2. Устанавливаем Python
+      # 2. Шаг для установки Python на виртуальной машине
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v6  # Обновлено с v4: совместимость с Node.js 24
         with:
           python-version: '3.12'
 
-      # 3. Устанавливаем зависимости и браузеры Playwright
+      # 3. Шаг для установки всех зависимостей проекта
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           playwright install --with-deps
 
-      # 4. Запускаем тесты с генерацией Allure-результатов
+      # 4. Шаг для запуска тестов с использованием pytest и генерации отчётов Allure
+      #    env перекрывает .env: на CI браузер всегда безголовый
       #    continue-on-error: отчёт нужен и при упавших тестах
       - name: Run Playwright tests with pytest and generate Allure results
         env:
           HEADLESS: 'true'
+          APP_URL: 'https://nikita-filonov.github.io/qa-automation-engineer-ui-course'
         run: pytest -m regression --alluredir=allure-results --numprocesses 2
         continue-on-error: true
 
-      # 5. Забираем историю отчётов из ветки gh-pages (если она есть)
+      # 5. Шаг для получения истории отчётов Allure, если она существует
       - name: Get Allure history
-        uses: actions/checkout@v5
+        uses: actions/checkout@v5  # Обновлено с v4: совместимость с Node.js 24
         if: always()
         continue-on-error: true
         with:
           ref: gh-pages
           path: gh-pages
 
-      # 6. Копируем историю в результаты и генерируем отчёт allure-commandline
-      #    (замена simple-elf/allure-report-action, который больше не собирается)
+      # 6. Шаг, который заполняет виджет Executors в отчёте Allure
+      - name: Create Allure executor.json
+        if: always()
+        run: |
+          mkdir -p allure-results
+          cat > allure-results/executor.json <<EOF
+          {
+            "name": "GitHub Actions",
+            "type": "github",
+            "buildName": "UI tests #${{ github.run_number }}",
+            "buildOrder": "${{ github.run_number }}",
+            "reportName": "UI tests",
+            "reportUrl": "https://nikita-filonov.github.io/autotests-ui/",
+            "url": "${{ github.server_url }}/${{ github.repository }}",
+            "jobUrl": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+          EOF
+
+      # 7. Шаг для генерации и отображения отчёта Allure
+      #    Замена simple-elf/allure-report-action, который больше не собирается
       - name: Generate Allure Report with history
         if: always()
         run: |
+          sudo apt-get update
           sudo apt-get install -y default-jre
           npm install -g allure-commandline
           mkdir -p allure-results/history
@@ -66,7 +88,7 @@ jobs:
           fi
           allure generate allure-results -o allure-history --clean
 
-      # 7. Публикуем отчёт на GitHub Pages
+      # 8. Шаг для деплоя отчёта Allure на GitHub Pages
       - name: Deploy report to Github Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v4
