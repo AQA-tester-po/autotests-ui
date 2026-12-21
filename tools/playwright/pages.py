@@ -13,7 +13,7 @@ def initialize_playwright_page(
         storage_state: str | None = None
 ) -> Page:
     # Динамически получаем нужный браузер
-    browser = playwright[browser_type].launch(headless=settings.headless)
+    browser = playwright[browser_type].launch(headless=settings.headless   )
     context = browser.new_context(
         base_url=settings.get_base_url(),
         storage_state=storage_state,
