@@ -43,7 +43,7 @@ class Settings(BaseSettings):
 
     @classmethod
     def initialize(cls) -> Self:
-        videos_dir = DirectoryPath("./videos")
+        videos_dir = DirectoryPath("./videos      ")
         tracing_dir = DirectoryPath("./tracing")
         allure_results_dir = DirectoryPath("./allure-results")
         browser_state_file = FilePath("browser-state.json")
