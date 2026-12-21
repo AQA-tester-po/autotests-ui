@@ -46,7 +46,7 @@ jobs:
 
       # 5. Забираем историю отчётов из ветки gh-pages (если она есть)
       - name: Get Allure history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         if: always()
         continue-on-error: true
         with:
